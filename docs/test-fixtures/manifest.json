@@ -1,0 +1,117 @@
+{
+  "iosTag": "v1.1.0",
+  "iosRevision": "3998066f55e3193064b1890a5ad68d30af907804",
+  "fddmRevision": "64bca2094152058e19891ccc31a236d8eb3e86c9",
+  "fixtures": [
+    {
+      "file": "js-combined.nexttime",
+      "bytes": 4285,
+      "sha256": "6bf099bf9e7a066eacbd52121a1fe66665858ecddb6af6d4b2fb357543951dbb",
+      "scope": "combined",
+      "contentVersion": 3,
+      "privateScope": "full_event",
+      "rootEvents": 1,
+      "publicRecords": 2,
+      "mediaEntries": 1
+    },
+    {
+      "file": "js-library.nexttime",
+      "bytes": 3460,
+      "sha256": "de67def485ea88c2b4a5c3b86f0638a1d1d7c8c261941ed5c06233cf36c9fc4b",
+      "scope": "private_content",
+      "contentVersion": 4,
+      "privateScope": "library_export",
+      "rootEvents": 1,
+      "publicRecords": 0,
+      "mediaEntries": 1
+    },
+    {
+      "file": "js-public.nexttime",
+      "bytes": 1414,
+      "sha256": "6440b67157d90818892d760c6ed33c414f1e01e27d57b798de383e27a1afae3b",
+      "scope": "public_catalog",
+      "contentVersion": 3,
+      "privateScope": null,
+      "rootEvents": 0,
+      "publicRecords": 2,
+      "mediaEntries": 0
+    },
+    {
+      "file": "js-single-event.nexttime",
+      "bytes": 5450,
+      "sha256": "00cbea3b0b096b5bf6ca63b2de37af3ddb1e519a30c86f1925a9b2c7a63bfbeb",
+      "scope": "private_content",
+      "contentVersion": 3,
+      "privateScope": "public_event",
+      "rootEvents": 1,
+      "publicRecords": 0,
+      "mediaEntries": 1
+    },
+    {
+      "file": "swift-fragments.nexttime",
+      "bytes": 3363,
+      "sha256": "3caf7ee69fa49047e3fc175c86aa5137a94f0c3a2f810e2a9785e8c56bc08907",
+      "scope": "private_content",
+      "contentVersion": 3,
+      "privateScope": "fragments",
+      "rootEvents": 1,
+      "publicRecords": 0,
+      "mediaEntries": 1
+    },
+    {
+      "file": "swift-full_event.nexttime",
+      "bytes": 5019,
+      "sha256": "a05209a3f1c0be745859ad433deaadfae7d02c5fa92369700dcd0dfde062062d",
+      "scope": "private_content",
+      "contentVersion": 3,
+      "privateScope": "full_event",
+      "rootEvents": 1,
+      "publicRecords": 0,
+      "mediaEntries": 1
+    },
+    {
+      "file": "swift-library-with-public-photo.nexttime",
+      "bytes": 5576,
+      "sha256": "866d4114f89d3d3fae7d7a2693c4bbf43699918ee3938604620d582ba5c7e011",
+      "scope": "private_content",
+      "contentVersion": 4,
+      "privateScope": "library_export",
+      "rootEvents": 1,
+      "publicRecords": 0,
+      "mediaEntries": 1
+    },
+    {
+      "file": "swift-library.nexttime",
+      "bytes": 5097,
+      "sha256": "91cb1306ea5479f78e89c9e737a1a5d688c234a055e7c8901e2001ade8fa8fea",
+      "scope": "private_content",
+      "contentVersion": 4,
+      "privateScope": "library_export",
+      "rootEvents": 2,
+      "publicRecords": 0,
+      "mediaEntries": 1
+    },
+    {
+      "file": "swift-public_event.nexttime",
+      "bytes": 2934,
+      "sha256": "bd32916ff8b1c24c95fe37c10e1cd4886312c69e0388f5e9ad22c4a1a0774794",
+      "scope": "private_content",
+      "contentVersion": 3,
+      "privateScope": "public_event",
+      "rootEvents": 1,
+      "publicRecords": 0,
+      "mediaEntries": 0
+    },
+    {
+      "file": "swift-reshared-event.nexttime",
+      "bytes": 5479,
+      "sha256": "f182a9f8c52e9e6f33c32e4e50bbded56bbdc9e45c69a319d06e46545bb5fa12",
+      "scope": "private_content",
+      "contentVersion": 3,
+      "privateScope": "public_event",
+      "rootEvents": 1,
+      "publicRecords": 0,
+      "mediaEntries": 1
+    }
+  ]
+}
