@@ -48,6 +48,7 @@ import org.json.JSONObject
                 "关于 NextTime" -> About { child=it }
                 "隐私政策" -> Privacy()
                 "使用帮助" -> Support()
+                "应用更新" -> AppUpdateSettings(store.updates)
                 "本次更新" -> ReleaseNotes()
                 "字体许可" -> FontLicense()
             }

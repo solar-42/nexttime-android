@@ -25,7 +25,7 @@ data class Show(val id: String, val title: String, val date: String, val city: S
 
 data class Filters(val query: String = "", val artist: String = "", val year: String = "",
                    val place: String = "", val favoritesOnly: Boolean = false) {
-    fun matches(show: Show, favorites: Set<String>) = (!favoritesOnly || show.id in favorites) &&
+    fun matches(show: Show, favorites: Set<String>) = (!favoritesOnly || show.isFavorite(favorites)) &&
         (artist.isEmpty() || artist == show.artist) && show.date.startsWith(year) &&
         (place.isEmpty() || place == show.place) && show.searchable.contains(query.trim(), ignoreCase=true)
 }

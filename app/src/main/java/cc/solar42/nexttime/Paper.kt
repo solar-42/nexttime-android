@@ -72,7 +72,7 @@ internal val subtitles = listOf("由于时间与地域的关系，我们再见�
                 Column(Modifier.weight(1f)) { Caption("日期"); Text(m.date.replace('-','.').ifEmpty { "待定" },fontWeight=FontWeight.SemiBold,fontSize=15.sp) }
                 if (show!=null) {
                     if (show.time.isNotEmpty()) Column { Caption("开演"); Text(show.time) }
-                    Column { Caption("档案"); Text("r${show.version}") }
+                    Column { Caption("档案"); Text(if(show.version==0) "手动" else "r${show.version}") }
                 } else if (m.stamp.isNotEmpty()) {
                     Text(m.stamp,Modifier.widthIn(max=155.dp).rotate(-3f).border(1.dp,colors.error,RoundedCornerShape(5.dp)).padding(horizontal=7.dp,vertical=4.dp),
                         color=colors.error,fontSize=12.sp,lineHeight=17.sp,fontWeight=FontWeight.Bold)

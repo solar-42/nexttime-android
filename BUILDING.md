@@ -1,6 +1,6 @@
-# 构建 NextTime Android 1.0.0 (15)
+# 构建 NextTime Android 1.0.1 (16)
 
-源码标签为 `source-v1.0.0`。如果只想安装应用，请[下载已签名的正式 APK](https://github.com/solar-42/nexttime-android/releases/tag/v1.0.0)，不需要以下步骤。
+源码标签为 `source-v1.0.1`。如果只想安装应用，请[下载已签名的正式 APK](https://github.com/solar-42/nexttime-android/releases/tag/v1.0.1)，不需要以下步骤。
 
 ## 在本机运行
 
@@ -16,7 +16,7 @@
 
 - `app/src/main`：界面、日记、媒体、演出资料、分享与 `.nexttime` 导入导出。
 - `app/src/offline` 和 `app/src/amap`：离线场馆页和高德地图实现。不配置 Key 时，Debug 默认使用离线实现。
-- `app/src/test` 和 [docs/test-fixtures](docs/test-fixtures/README.md)：JVM 测试及合成的跨端样例。未提供 r8 内置资料、r6–r8 更新测试文件和 iOS 大批量导出样例时，相关测试会跳过。
+- `app/src/test` 和 [docs/test-fixtures](docs/test-fixtures/README.md)：JVM 测试及合成的跨端样例。未提供 r8 内置资料、r6–r9 更新测试文件和 iOS 大批量导出样例时，相关测试会跳过。
 
 ## 可选：在 Debug 版启用高德地图
 
@@ -42,6 +42,8 @@ AMAP_ANDROID_DEBUG_KEY=替换为你自己的调试Key
 
 ## 与正式 APK 的区别
 
-`./gradlew :app:assembleRelease` 默认生成未签名的 `1.0.0-offline` 版本，不加载 `src/internal`。正式包的图标和头像没有随源码分发，公开工程使用 XML 占位图。签名私钥、高德 Key、个人数据和本机构建配置均不在仓库中。
+`./gradlew :app:assembleRelease` 默认生成未签名的 `1.0.1-offline` 版本，不加载 `src/internal`。正式包的图标和头像没有随源码分发，公开工程使用 XML 占位图。签名私钥、高德 Key、个人数据和本机构建配置均不在仓库中。
+
+离线构建不含应用更新入口或安装请求权限。自行签名的构建不能通过应用内更新安装官方包。
 
 `-PofficialRelease` 和 `-PreleaseRehearsal` 是维护者的发布和演练模式，要求指定摘要的资料、图标及头像；正式模式还需要独立的发布 Key。公开工程不能直接复刻官方签名的 APK。分发自己的版本时，请使用自己的应用 ID、品牌资源、服务 Key 和签名，并遵守对应的许可与服务条款。

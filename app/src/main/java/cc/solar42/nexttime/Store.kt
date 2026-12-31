@@ -18,10 +18,12 @@ class Store(app: Application) : AndroidViewModel(app) {
     private val mapConsent = MapConsent(File(app.noBackupFilesDir, "map-consent"))
     var mapAllowed by mutableStateOf(false); private set
     var journal by mutableStateOf<Journal?>(null); private set
+    internal val updates=AppUpdateStore(app,viewModelScope)
     internal val catalog=CatalogStore(app,viewModelScope)
-    private val combined=derivedStateOf { (catalog.shows+journal?.manual.orEmpty().flatMap { it.shows }).sortedByDescending { it.date } }
-    val shows get()=combined.value
-    val catalogStatus get()=catalog.status + journal?.manual.orEmpty().takeIf { it.isNotEmpty() }?.let { " · 手动档案 ${it.sumOf { c -> c.shows.size }} 场" }.orEmpty()
+    private val combined=derivedStateOf { CatalogListing(catalog.shows+journal?.manual.orEmpty().flatMap { it.shows }) }
+    internal val listing get()=combined.value
+    val shows get()=listing.shows
+    val catalogStatus get()=catalog.status + journal?.manual.orEmpty().takeIf { it.isNotEmpty() }?.let { " · 手动新增 ${shows.size-catalog.shows.size} 场 · 合计 ${shows.size} 场" }.orEmpty()
     val vault=File(app.noBackupFilesDir,"media")
     val stage=File(app.cacheDir,"incoming")
     val share=File(app.cacheDir,"share")
@@ -228,11 +230,7 @@ class Store(app: Application) : AndroidViewModel(app) {
         val current=journal ?: return
         val catalog=shows
         transfer("无法整理链接，请稍后重试。", {
-            val pub=catalog.filter { s -> s.videos.any { it.url==link.url } }
-            val personal=current.active.filter { m -> val x=m.details(); (x.list("links")+x.optJSONObject("fields")?.list("links").orEmpty()).any { parseVideo(it.getString("url"))?.url==link.url } }
-            val id=matchVideo(link,pub.map { it.id },personal.map { it.eventId.ifEmpty { it.id } })
-            val existing=current.active.filter { it.eventId.ifEmpty { it.id }==id }
-            val target=existing.singleOrNull() ?: pub.singleOrNull()?.takeIf { id==it.id && current.memories.none { m -> m.eventId==id } }?.draft()
+            val target=current.videoTarget(link,catalog)
             val next=current.fileVideo(link,target)
             if(next!=current) persist(next)
             next to when { next==current -> "该链接已保存"; target==null && current.memories!=next.memories -> "已补全回忆中的视频标题"; target==null -> "已放入待整理，未展开链接"; else -> "已关联「${target.title}」，未更改观演标记" }
@@ -259,7 +257,7 @@ class Store(app: Application) : AndroidViewModel(app) {
             val cleared = runCatching { mapConsent.clear() }.isSuccess
             cleared && ok && vault.listFiles().isNullOrEmpty()
         }) { ok ->
-            journal=fresh; incoming=emptyList(); editing=null; draft=null; clearTransfer(); catalog.auto(false)
+            journal=fresh; incoming=emptyList(); editing=null; draft=null; clearTransfer(); catalog.auto(false); updates.auto(false); updates.cancel()
             notice=if(ok) "已清空本机日记和私有素材。" else "日记已清空，仍有文件待清理，请重新执行重置。"
             forgetMap()
         }

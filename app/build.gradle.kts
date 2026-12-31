@@ -48,8 +48,8 @@ android {
         applicationId = "cc.solar42.nexttime"
         minSdk = 29
         targetSdk = 37
-        versionCode = 15
-        versionName = "1.0.0"
+        versionCode = 16
+        versionName = "1.0.1"
         buildConfigField("boolean","ONLINE","false")
     }
     buildTypes {

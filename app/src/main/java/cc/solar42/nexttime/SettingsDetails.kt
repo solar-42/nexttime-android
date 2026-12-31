@@ -24,6 +24,7 @@ import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import java.text.DateFormat
 import java.util.Date
+import kotlinx.coroutines.launch
 
 private const val catalogSource="https://github.com/solar-42/fddm"
 
@@ -141,6 +142,7 @@ private const val catalogSource="https://github.com/solar-42/fddm"
     LazyColumn(contentPadding=margins,verticalArrangement=spacing) {
         item { Note("本机保存","日记、收件、照片和视频副本保存在本机，不会自动同步到云端。仅在你点按粘贴时读取剪贴板。重置或卸载会清除本机日记，请先导出需要保留的回忆。") }
         if(BuildConfig.ONLINE) {
+            item { Note("应用更新","检查版本和下载 APK 会访问 nexttime.solar42.cc，不上传回忆或素材。自动检查默认关闭，开启后最多每天检查一次。仅在你主动下载并确认安装时才会请求系统安装授权。") }
             item { Note("演出资料","检查更新会访问 fddm.pyln.fun，不上传日记或素材。自动更新默认关闭，可在「演出资料更新」中调整。") }
             item { Note("场馆地图","同意后使用高德地图 SDK 展示场馆，传入场馆坐标，不传入日记文字或照片，也不申请手机定位权限。高德可能收集地图经纬度、IP 地址、网络、设备标识（如 OAID）、传感器、系统和应用版本等信息。本机记住你的选择，撤回后下次打开地图会重新询问。") {
                 Rule(16); Detail("本机地图授权",if(store.mapAllowed) "已同意" else "未同意")
@@ -179,6 +181,10 @@ private const val catalogSource="https://github.com/solar-42/fddm"
                     Column { Heading("NextTime"); Caption("个人观演日记") }
                 }
                 Rule(16); Detail("版本","${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})")
+                if(BuildConfig.ONLINE) {
+                    val release=LocalStore.current.updates.available
+                    Rule(16); SettingsAction(release?.let { "应用更新 · 发现 ${it.name}" } ?: "应用更新",navigate=true) { open("应用更新") }
+                }
                 Rule(16); SettingsAction("本次更新",navigate=true) { open("本次更新") }
             }
         }
@@ -201,10 +207,56 @@ private const val catalogSource="https://github.com/solar-42/fddm"
 }
 @Composable internal fun ReleaseNotes() {
     LazyColumn(contentPadding=margins,verticalArrangement=spacing) {
-        item { Note("${BuildConfig.VERSION_NAME} · 个人观演日记","在回忆中整理片段、照片、视频和链接，在足迹中回看线下与线上演出。移除的回忆和片段可在最近删除中保留 30 天。") }
+        item { Note("${BuildConfig.VERSION_NAME} · 演出与足迹","同一场官方与手动导入的演出只显示一次，收藏和足迹不重复计数。可在详情查看原资料和两份回忆。") }
+        if(BuildConfig.ONLINE) item { Note("应用更新","在「关于 NextTime → 应用更新」检查官网新版本。正式版可下载安装包，经校验后由系统确认安装。") }
+        item { Note("个人观演日记","在回忆中整理片段、照片、视频和链接，在足迹中回看线下与线上演出。移除的回忆和片段可在最近删除中保留 30 天。") }
         item { Note("回忆互通","导出一场或多场回忆，在另一台设备恢复自己的备份，也可以把朋友发来的回忆存为收件。导出文件未加密，请妥善保管。") }
         item { Note("B 站分享","接收系统分享或粘贴链接时可以核对、补填视频标题。只在本机整理，不自动访问视频页面。") }
         if (mapAvailable) item { Note("场馆地图","首次同意后，足迹和演出共用本机选择。可在「隐私与帮助 → 隐私政策」里撤回。") }
         item { Note("演出档案","按歌手、年份和城市筛选场次。也可以从设置导入其他歌手的 .nexttime 档案。") }
     }
+}
+
+@Composable internal fun AppUpdateSettings(u:AppUpdateStore) {
+    val context=LocalContext.current
+    val scope=rememberCoroutineScope()
+    var permission by remember { mutableStateOf(false) }
+    val release=u.available
+    LazyColumn(contentPadding=margins,verticalArrangement=spacing) {
+        item {
+            SettingsGroup {
+                Detail("当前版本","${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})")
+                if(u.checked>0) {
+                    Rule(16); Detail("上次检查",DateFormat.getDateTimeInstance(DateFormat.SHORT,DateFormat.SHORT).format(Date(u.checked)))
+                }
+                Rule(16); SettingsSwitch("自动检查新版本",u.automatic,!u.busy,u::auto)
+                Rule(16); SettingsAction("检查应用更新",!u.busy,action={ u.checkUpdate(true) })
+            }
+            SettingsFootnote("开启后，打开应用时每天最多向 nexttime.solar42.cc 自动检查一次，不会自动下载安装包。演出资料请在「演出资料更新」中更新。")
+        }
+        if(u.status.isNotEmpty()) item { Caption(u.status) }
+        if(release!=null) item {
+            val size="%.1f".format(release.size/1048576.0)
+            Note("新版本 ${release.name} · $size MB",release.notes) {
+                Rule(16)
+                when {
+                    !u.installable -> Text("测试版不能覆盖安装官网正式版。",Modifier.padding(16.dp))
+                    u.progress>=0 -> {
+                        LinearProgressIndicator(progress={ u.progress/100f },modifier=Modifier.fillMaxWidth())
+                        SettingsAction("取消下载 · ${u.progress}%",action=u::cancel)
+                    }
+                    u.ready -> SettingsAction("安装更新",!u.busy) {
+                        if(!u.allowed()) permission=true else scope.launch { u.install(context) }
+                    }
+                    else -> SettingsAction("下载安装包",!u.busy,action=u::download)
+                }
+            }
+            if(u.installable) SettingsFootnote("建议使用 Wi-Fi。下载后会核对文件、包名、版本和签名，再由系统确认覆盖安装。无需卸载原应用。")
+        }
+        item { SettingsGroup { Link("前往官网下载","https://nexttime.solar42.cc/versions/") } }
+    }
+    if(permission) AlertDialog(onDismissRequest={ permission=false },title={ Text("允许安装更新？") },
+        text={ Text("请在系统设置中允许 NextTime 安装应用，返回后再点「安装更新」。完成后可随时撤销授权。") },
+        confirmButton={ TextButton({ permission=false; u.permission(context) }) { Text("前往设置") } },
+        dismissButton={ TextButton({ permission=false }) { Text("取消") } })
 }

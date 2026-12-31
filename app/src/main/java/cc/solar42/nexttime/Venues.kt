@@ -55,7 +55,7 @@ fun visitPins(visits: List<Memory>, shows: List<Show>): Pins {
             if(pinned.value("city")!=m.city || pinned.value("venue")!=m.venue || pinned.value("mode")=="online") return@mapNotNull null
             return@mapNotNull venuePoint(pinned)?.let { MapEvent(m.id,m.title,m.date,m.venue,it) }
         }
-        val s = sources[m.eventId] ?: return@mapNotNull null
+        val s = sources[m.visitKey] ?: return@mapNotNull null
         if (s.online || s.point == null || s.city != m.city || s.venue != m.venue) null
         else MapEvent(m.id,m.title,m.date,m.venue,s.point)
     })

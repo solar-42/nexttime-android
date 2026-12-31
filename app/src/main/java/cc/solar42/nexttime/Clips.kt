@@ -46,7 +46,21 @@ fun parseVideo(text:String):Video? {
     return Video(url+(pages.singleOrNull()?.takeIf { it>1 }?.let { "?p=$it" } ?: ""),title)
 }
 fun matchVideo(link:Video,publicIds:List<String>,personalIds:List<String>) =
-    if(link.url.startsWith("https://b23.tv/")) null else (publicIds+personalIds).distinct().singleOrNull()
+    if(link.url.startsWith("https://b23.tv/")) null else (publicIds+personalIds).map(::showKey).distinct().singleOrNull()
+
+private fun Memory.hasVideo(video:Video):Boolean {
+    val x=details()
+    // A manual draft inherits fields from its archive. Only user links survive supersession.
+    val fields=if(eventId.startsWith("local:fddm:")) emptyList() else x.optJSONObject("fields")?.list("links").orEmpty()
+    return (x.list("links")+fields).any { parseVideo(it.getString("url"))?.url==video.url }
+}
+internal fun Journal.videoTarget(link:Video,shows:List<Show>):Memory? {
+    val public=shows.filter { s -> s.videos.any { it.url==link.url } }
+    val personal=active.filter { it.hasVideo(link) }
+    val key=matchVideo(link,public.map { it.id },personal.map { it.visitKey }) ?: return null
+    val existing=memories.filter { it.visitKey==key }
+    return if(existing.isEmpty()) public.singleOrNull()?.draft() else existing.filter { it.deletedAt==0L }.singleOrNull()
+}
 
 val JSONObject.asset get() = getJSONObject("asset")
 fun Journal.suggestions():Map<String,List<JSONObject>> {
@@ -82,10 +96,9 @@ fun Journal.fileVideo(video:Video,target:Memory?):Journal {
         return JSONArray(rows+obj("url" to video.url,"title" to video.title))
     }
     if(target==null) {
-        val filed=active.filter { m ->
-            val x=m.details()
-            (x.list("links")+x.optJSONObject("fields")?.list("links").orEmpty()).any { parseVideo(it.getString("url"))?.url==video.url }
-        }
+        // Long links already passed through videoTarget. A null result must stay pending,
+        // even if exactly one of several possible memories has a placeholder title.
+        val filed=if(video.url.startsWith("https://b23.tv/")) active.filter { it.hasVideo(video) } else emptyList()
         if(filed.isNotEmpty()) {
             // A previously assigned short link must not create a second pending item.
             val known=filed.singleOrNull() ?: return this

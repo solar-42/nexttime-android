@@ -53,11 +53,12 @@ fun Journal.accept(plan:Library,restore:Boolean,replace:Set<String> = emptySet()
         if(m.eventId.isNotEmpty()) refs[m.eventId]=m
         m.fragments.mapTo(fragments) { it.uid }
     }
+    val byShow=records.values.filter { it.eventId.isNotEmpty() && it.deletedAt==0L }.groupBy { it.visitKey }
     for(m in plan.items) {
         if(m.id in owned || m.id in records) continue
         val key=m.inboxKey; val prior=letters[key]; val sender=plan.author(m)
         if(prior!=null && (restore || m.id !in replace || !prior.canUpdate(m,sender))) continue
-        val linked=events[plan.bindings[m.id]] ?: events[m.localEvent] ?: refs[m.eventId]
+        val linked=events[plan.bindings[m.id]] ?: events[m.localEvent] ?: byShow[m.visitKey]?.singleOrNull()
         letters[key]=Letter(sender,m,prior?.target ?: linked?.takeIf { it.deletedAt==0L }?.id.orEmpty())
     }
     return copy(memories=records.values.toList(),inbox=letters.values.toList(),

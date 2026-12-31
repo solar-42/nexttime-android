@@ -28,7 +28,7 @@ import kotlinx.coroutines.delay
 class MainActivity : ComponentActivity() {
     private val model:Store by viewModels()
     override fun onNewIntent(intent:Intent) { super.onNewIntent(intent); queue(intent) }
-    override fun onResume() { super.onResume(); model.catalog.checkUpdate(false) }
+    override fun onResume() { super.onResume(); model.catalog.checkUpdate(false); model.updates.checkUpdate(false) }
     private fun queue(intent:Intent,initial:Boolean=false) {
         try {
             val items:List<Any> = when(intent.action) {
@@ -125,7 +125,7 @@ private val icons = listOf(Icons.Outlined.FavoriteBorder, Icons.Outlined.Locatio
                     exchange!=null -> Exchange(store,j,requireNotNull(exchange)) { exchange=null }
                     trash -> Trash(j,store) { trash=false }
                     showId.isNotEmpty() -> states.SaveableStateProvider("detail-$showId") {
-                        Detail(store.shows.find { it.id==showId },store,j,edit) { showId="" }
+                        Detail(store.listing.find(showId),store,j,edit) { showId="" }
                     }
                     else -> states.SaveableStateProvider(tab) {
                         when (tab) {

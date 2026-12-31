@@ -97,7 +97,7 @@ import org.json.JSONObject
                     SettingsGroup {
                         Setting("隐私与帮助",R.drawable.ic_setting_help,0xFF909297) { tools("隐私与帮助") }
                         Rule()
-                        Setting("关于 NextTime",R.drawable.ic_setting_info,0xFF605BDA,BuildConfig.VERSION_NAME) { tools("关于 NextTime") }
+                        Setting("关于 NextTime",R.drawable.ic_setting_info,0xFF605BDA,if(store.updates.available!=null) "有新版本" else BuildConfig.VERSION_NAME) { tools("关于 NextTime") }
                     }
                 }
                 item {

@@ -187,7 +187,7 @@ import java.time.LocalDate
                 Panel(Modifier.clickable { open(s.id) }) {
                     Row(verticalAlignment=Alignment.CenterVertically) {
                         Text(s.date.replace('-','.')+"   /   "+s.place,Modifier.weight(1f),fontSize=13.sp,color=colors.primary,fontWeight=FontWeight.SemiBold)
-                        if (s.id in j.favorites) Icon(Icons.Outlined.Favorite,"已收藏",Modifier.size(18.dp),tint=colors.error)
+                        if (s.isFavorite(j.favorites)) Icon(Icons.Outlined.Favorite,"已收藏",Modifier.size(18.dp),tint=colors.error)
                     }
                     Heading(s.title)
                     if (s.venue.isNotEmpty()) Caption(s.venue)
@@ -198,18 +198,23 @@ import java.time.LocalDate
     }
 }
 
-@Composable fun Detail(s: Show?,store: Store,j: Journal,edit: (Memory)->Unit,back: ()->Unit) {
+@Composable fun Detail(primary: Show?,store: Store,j: Journal,edit: (Memory)->Unit,back: ()->Unit) {
+    val copy=primary?.let { store.listing.localCopy(it.id) }
+    var local by rememberSaveable(primary?.id) { mutableStateOf(false) }
+    val viewingCopy=local && copy!=null
+    val s=if(viewingCopy) copy else primary
+    androidx.activity.compose.BackHandler(viewingCopy) { local=false }
     Column {
-        BackRow("演出档案",back) {
+        BackRow(if(viewingCopy) "本地导入的资料" else "演出档案",{ if(viewingCopy) local=false else back() }) {
             if (s!=null) {
-                val saved = s.id in j.favorites
-                IconButton({ store.change(j.copy(favorites=if (saved) j.favorites-s.id else j.favorites+s.id)) },enabled=!store.saving) {
+                val saved = s.isFavorite(j.favorites)
+                IconButton({ store.change(j.toggleFavorite(s)) },enabled=!store.saving) {
                     Icon(if (saved) Icons.Outlined.Favorite else Icons.Outlined.FavoriteBorder,if (saved) "取消收藏" else "收藏",tint=colors.error)
                 }
             }
         }
         if (s==null) { Text(store.catalogStatus,Modifier.padding(margins)); return@Column }
-        val existing = j.active.find { it.eventId==s.id }
+        val existing = remember(j,s.id) { j.forShow(s.id) }
         val videos=remember(s) { s.videos.distinctBy { it.url } }
         LazyColumn(contentPadding=margins,verticalArrangement=spacing) {
             item { Ticket(s.draft(),s.artist,s) }
@@ -218,7 +223,15 @@ import java.time.LocalDate
                 Caption("手动档案 · ${manual?.dataset.orEmpty()}")
                 MediaStrip(remember(s,manual) { manual?.pictures(s).orEmpty() })
             }
-            item { Button({ edit(existing ?: s.draft()) },Modifier.fillMaxWidth().heightIn(min=50.dp)) { Text(if (existing==null) "记一条回忆" else "打开我的回忆") } }
+            if(copy!=null) item { OutlinedButton({ local=!local },Modifier.fillMaxWidth()) {
+                Text(if(viewingCopy) "返回官方档案" else "查看本地导入的资料")
+            } }
+            if(existing.isEmpty()) item { Button({ edit(s.draft()) },Modifier.fillMaxWidth().heightIn(min=50.dp)) { Text("记一条回忆") } }
+            items(existing,key={ it.id }) { m ->
+                Button({ edit(m) },Modifier.fillMaxWidth().heightIn(min=50.dp)) {
+                    Text(if(existing.size==1) "打开我的回忆" else if(m.eventId.startsWith("local:")) "打开我的回忆 · 手动档案" else "打开我的回忆 · 官方档案")
+                }
+            }
             if (s.address.isNotEmpty()) item { Caption(s.address) }
             if(videos.isNotEmpty()) item { Panel {
                 Heading("相关视频")

@@ -77,7 +77,8 @@ data class Journal(val memories: List<Memory> = emptyList(), val favorites: Set<
     internal fun mediaHashes() = media
     val active get() = memories.filter { it.deletedAt == 0L }.sortedByDescending { it.date }
     fun upcoming(today: LocalDate) = active.filter { it.days(today) != null }.sortedWith(compareBy({ it.date },{ it.id }))
-    fun visits(online: Boolean) = active.filter { if (online) it.online else it.offline }.distinctBy { it.eventId.ifEmpty { it.id } }
+    fun visits(online: Boolean) = active.filter { if (online) it.online else it.offline }
+        .groupBy { it.visitKey }.map { (key,group) -> group.firstOrNull { it.eventId==key } ?: group.first() }
     val cities get() = visits(false).map { it.city.trim() }.filter { it.isNotEmpty() }.toSet()
     val years get() = visits(false).map { it.date.take(4) }.filter { it.isNotEmpty() }.toSet()
     fun save(m: Memory): Journal {
